@@ -1,15 +1,17 @@
-# helium-field-voice
+# field-voice-chassis
 
-Minimal, MIT-licensed reference chassis for building a low-latency, hands-free wearable voice front door using **one-hop `gemini-4-helium` raw-audio routing** and **SSE-streaming `gemini-3.8-flash-lite-tts`**.
+Minimal, MIT-licensed reference chassis for building a low-latency, hands-free wearable voice front door using **one-hop raw-audio JSON routing** and **SSE-streaming TTS**.
 
-No bidirectional streaming session is required. Passive capture stays on-device until a wake trigger fires; active turns hit Google AI Studio on demand in a single round trip (~1.3 to 2.2 seconds end-to-end).
+*Independent open-source project. Not affiliated with, endorsed by, or sponsored by Google. Built with Google Gemini as the default example backend; the pattern and Kotlin capture core are model-agnostic and work with any audio-capable multimodal model.*
+
+No bidirectional streaming session is required. Passive capture stays on-device until a wake trigger fires; active turns hit the configured audio model on demand in a single round trip (~1.3 to 2.2 seconds end-to-end with `gemini-4-helium` + `gemini-3.8-flash-lite-tts`).
 
 ## What Is Included
 
 ```text
-helium-field-voice/
+field-voice-chassis/
 ├── sidecar/
-│   ├── app.py              FastAPI one-hop Helium router, note sink, streaming TTS, cost ledger
+│   ├── app.py              FastAPI one-hop audio router, note sink, streaming TTS, cost ledger
 │   ├── requirements.txt
 │   └── tests/              Offline unittest suite (zero API keys needed)
 ├── android-capture/

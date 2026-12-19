@@ -1,9 +1,10 @@
-"""helium-field-voice reference sidecar (MIT License).
+"""field-voice-chassis reference sidecar (MIT License).
 
-One-hop raw-audio routing using Gemini 4 Helium (thinkingBudget=0), instant local
-note capture, SSE-streaming Gemini 3.8 Flash-Lite TTS with 1.2s trailing silence
-padding (prevents Bluetooth A2DP end-of-word clipping), and a date-aware JSONL
-API cost ledger. No bidirectional streaming session required.
+Model-agnostic one-hop raw-audio routing (defaults to Gemini 4 Helium with
+thinkingBudget=0; swap any audio-capable model via VOICE_ROUTER_MODEL), instant
+local note capture, SSE-streaming TTS with 1.2s trailing silence padding
+(prevents Bluetooth A2DP end-of-word clipping), and a date-aware JSONL API cost
+ledger. No bidirectional streaming session required.
 """
 
 from __future__ import annotations
@@ -55,7 +56,11 @@ class SidecarConfig:
 def load_config() -> SidecarConfig:
     return SidecarConfig(
         gemini_api_key=os.environ.get("GEMINI_API_KEY", "").strip(),
-        helium_model=os.environ.get("HELIUM_MODEL", "gemini-4-helium").strip() or "gemini-4-helium",
+        helium_model=(
+            os.environ.get("VOICE_ROUTER_MODEL", "").strip()
+            or os.environ.get("HELIUM_MODEL", "gemini-4-helium").strip()
+            or "gemini-4-helium"
+        ),
         tts_model=os.environ.get("TTS_MODEL", "gemini-3.8-flash-lite-tts").strip() or "gemini-3.8-flash-lite-tts",
         tts_voice=os.environ.get("TTS_VOICE", "Sulafat").strip() or "Sulafat",
         routes_path=Path(os.environ.get("ROUTES_PATH", "routes.example.json")),
@@ -214,7 +219,7 @@ def create_app(
 ) -> FastAPI:
     cfg = config or load_config()
     default_route, routes = load_routes(cfg.routes_path)
-    app = FastAPI(title="helium-field-voice", version="1.0.0")
+    app = FastAPI(title="field-voice-chassis", version="1.0.0")
     keepalive: dict[str, Optional[httpx.AsyncClient]] = {"client": None}
 
     def _client() -> tuple[httpx.AsyncClient, bool]:
