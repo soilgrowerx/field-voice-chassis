@@ -1,0 +1,10 @@
+{
+  "default_route": "general",
+  "routes": {
+    "ops": "field work, scheduling, invoices, truck, maintenance, checklists",
+    "code": "software engineering, bugs, builds, deploys, APIs, mobile apps",
+    "research": "papers, literature reviews, coursework, writing, citations",
+    "notes": "quick thoughts, shopping lists, reminders, bookmarks",
+    "general": "check-ins, general questions, ambiguous requests"
+  }
+}

@@ -1,0 +1,74 @@
+# helium-field-voice
+
+Minimal, MIT-licensed reference chassis for building a low-latency, hands-free wearable voice front door using **one-hop `gemini-4-helium` raw-audio routing** and **SSE-streaming `gemini-3.8-flash-lite-tts`**.
+
+No bidirectional streaming session is required. Passive capture stays on-device until a wake trigger fires; active turns hit Google AI Studio on demand in a single round trip (~1.3 to 2.2 seconds end-to-end).
+
+## What Is Included
+
+```text
+helium-field-voice/
+├── sidecar/
+│   ├── app.py              FastAPI one-hop Helium router, note sink, streaming TTS, cost ledger
+│   ├── requirements.txt
+│   └── tests/              Offline unittest suite (zero API keys needed)
+├── android-capture/
+│   ├── src/main/kotlin/    Drop-in BLE cadence stitching, rolling context buffer, noise/dismiss gates
+│   └── src/test/kotlin/    JUnit 4 test suite
+├── routes.example.json     Pluggable route descriptions (edit for your own domains)
+├── .env.example            Config template
+└── LICENSE                 MIT
+```
+
+## Quickstart (Sidecar)
+
+```bash
+cd sidecar
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp ../.env.example ../.env
+# Add your GEMINI_API_KEY to ../.env
+set -a && source ../.env && set +a
+uvicorn app:create_app --factory --host 127.0.0.1 --port 8425
+```
+
+Requires `ffmpeg` on `PATH` for Opus `.ogg` / CBR `128k` `.mp3` encoding with `1.2s` trailing silence padding (prevents Bluetooth A2DP end-of-word clipping).
+
+### Test Offline (No API Key)
+
+```bash
+cd sidecar
+python3 -m unittest discover -s tests -v
+```
+
+### Send a Turn
+
+```bash
+curl -X POST http://127.0.0.1:8425/api/turn \
+  -F "audio=@sample.wav" \
+  -F "recent_context=Walking the south pasture drainage ditch." \
+  -F "synthesize_reply=true"
+```
+
+Returns JSON with `transcript`, `intent` (`note|delegate|qa|checkin|noise`), `route`, `reply`, `note_path`, `audio_url`, `elapsed_ms`, and `cost_ledger`.
+
+## Radio Prowords (`android-capture`)
+
+- **`"over"`**: Immediate `0 ms` end-of-turn flush (strips trailing `"over"`; guards against `"come over"`, `"start over"`, `"over and out"`).
+- **`"out"` / `"over and out"`**: Clean conversational dismiss (guards against `"figure that out"`, `"check it out"`).
+
+## Published Token Pricing Estimate
+
+Rates verified from Google AI Studio list pricing (`ai.google.dev/gemini-api/docs/pricing`):
+
+| Model | Input / 1M tokens | Output / 1M tokens |
+|---|---:|---:|
+| `gemini-4-helium` | `$1.50` | `$7.50` |
+| `gemini-3.8-flash-lite-tts` (through Dec 31, 2026) | `$0.50` | `$6.00` |
+| `gemini-3.8-flash-lite-tts` (starting Jan 1, 2027) | `$1.00` | `$12.00` |
+
+A typical active 5-second turn costs roughly **`$0.0009` to `$0.0017`**, tracked live in `voice_cost_ledger.jsonl` and exposed on `GET /health`.
+
+## License
+
+MIT.

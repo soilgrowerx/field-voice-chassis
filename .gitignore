@@ -1,0 +1,56 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.keystore
+*.jks
+google-services.json
+local.properties
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime artifacts, audio, and local state
+*.wav
+*.mp3
+*.ogg
+*.opus
+*.m4a
+*.webm
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+notes_inbox.txt
+voice_cost_ledger.jsonl
+audio_cache/
+captures/
+logs/
+*.log
+
+# Android / Gradle
+.gradle/
+**/build/
+*.apk
+*.aab
+*.iml
+.idea/
+.cxx/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
