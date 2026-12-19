@@ -56,8 +56,13 @@ Returns JSON with `transcript`, `intent` (`note|delegate|qa|checkin|noise`), `ro
 
 ## Radio Prowords (`android-capture`)
 
-- **`"over"`**: Immediate `0 ms` end-of-turn flush (strips trailing `"over"`; guards against `"come over"`, `"start over"`, `"over and out"`).
+- **`"over"`**: Optional `0 ms` end-of-turn flush (strips trailing `"over"`; guards against `"come over"`, `"start over"`, `"over and out"`). Normal questions and pauses still dispatch without it.
 - **`"out"` / `"over and out"`**: Clean conversational dismiss (guards against `"figure that out"`, `"check it out"`).
+
+## Field Notes
+
+- **Put your wake word first in STT `custom_vocabulary`:** Short single-syllable wake words are otherwise misheard as common words (silently dropping triggers). Also pass known proper nouns carefully, because aggressive vocabulary bias can echo over background noise.
+- **Bluetooth in-ear caveat on Android:** Standard A2DP keeps earbuds connected while resting out of ear without exposing passive wearing state to third-party apps. A `MediaSession` pauses active playback when a bud is removed mid-clip, while fresh replies still route to idle earbuds unless muted.
 
 ## Published Token Pricing Estimate
 

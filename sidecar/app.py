@@ -248,7 +248,8 @@ def create_app(
             "intent (note|delegate|qa|checkin|noise), "
             f"route (one of: {', '.join(routes.keys())}; default {default_route}), "
             "note_text (concise note if intent=note, else empty string), "
-            "reply (one crisp spoken sentence under 24 words; plain text only). "
+            "reply (one crisp spoken sentence under 24 words; plain text only; "
+            "do not end replies with 'over' by default, use 'over' sparingly only during multi-turn handoffs). "
             f"Route guide: {route_lines}.{ctx}"
         )
         body = {
